@@ -1,17 +1,3 @@
-export type SpaceXResponse = {
-	docs: Doc[]
-	totalDocs: number
-	offset: number
-	limit: number
-	totalPages: number
-	page: number
-	pagingCounter: number
-	hasPrevPage: boolean
-	hasNextPage: boolean
-	prevPage: null
-	nextPage: number
-}
-
 export type Doc = {
 	fairings: Fairings | null
 	links: Links
