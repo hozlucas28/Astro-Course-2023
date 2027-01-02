@@ -7,7 +7,18 @@ const { id } = Astro.params
 
 let launch
 if (id) launch = await getLaunchById({ id })
-const formatedDetails = launch?.details ? (launch?.details.endsWith('.') ? launch?.details : `${launch?.details}.`) : null
+const formatedDetails = launch?.status_description
+	? launch.status_description.endsWith('.')
+		? launch.status_description
+		: `${launch.status_description}.`
+	: null
+const normalizedStatus = launch?.status?.toLowerCase() ?? ''
+const statusClass =
+	normalizedStatus.includes('success') || normalizedStatus.includes('complete')
+		? 'bg-green-400 text-black'
+		: normalizedStatus.includes('failure') || normalizedStatus.includes('failed')
+		? 'bg-red-400 text-black'
+		: 'bg-gray-400 text-black'
 
 export const getStaticPaths = async () => {
 	const launches = await getLaunches()
@@ -20,26 +31,26 @@ export const getStaticPaths = async () => {
 }
 ---
 
-<Layout title={`Launch #${launch?.flight_number}`}>
+<Layout title={launch?.name ?? 'Launch details'}>
 	<article class='justify-items-center flex flex-col'>
-		<h2 class='text-4xl text-white font-bold mb-4 w-full h-fit'>Launch #{launch?.flight_number}</h2>
-		<span class='flex flex-col sm:grid sm:grid-cols-3 gap-8'>
-			{formatedDetails ? <p class='text-lg break-words col-span-2 text-gray-300'>{formatedDetails}</p> : null}
-			{
-				launch?.links.patch.small ? (
-					<>
-						<span class='p-2 border-8 col-start-3 border-gray-800 bg-gray-950 flex flex-col gap-4 w-fit h-fit mx-auto'>
-							<img
-								class='w-52 h-auto'
-								src={launch?.links.patch.small}
-							/>
-							<div class='text-xs w-fit font-semibold mx-auto px-2.5 py-0.5 rounded bg-green-400 text-green-900'>
-								Success
-							</div>
-						</span>
-					</>
-				) : null
-			}
-		</span>
+		<h2 class='text-4xl text-white font-bold mb-4 w-full h-fit'>{launch?.name}</h2>
+		{
+			launch?.net ? (
+				<time
+					class='text-gray-400 mb-4'
+					datetime={launch.net}
+				>
+					{new Date(launch.net).toLocaleString()}
+				</time>
+			) : null
+		}
+		<p class:list={['text-xs font-semibold px-2.5 py-0.5 rounded w-fit mb-4', statusClass]}>
+			{launch?.status ?? 'Status unknown'}
+		</p>
+		{formatedDetails ? <p class='text-lg break-words text-gray-300'>{formatedDetails}</p> : null}
+		{launch?.mission ? <p class='mt-4 text-gray-300'>{launch.mission}</p> : null}
+		{launch?.rocket ? <p class='mt-2 text-gray-400'>Rocket: {launch.rocket}</p> : null}
+		{launch?.pad ? <p class='mt-2 text-gray-400'>Launch pad: {launch.pad}</p> : null}
+		{launch?.orbit ? <p class='mt-2 text-gray-400'>Orbit: {launch.orbit}</p> : null}
 	</article>
 </Layout>
