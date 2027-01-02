@@ -2,15 +2,20 @@
 import CardWrapper from './card-wrapper.astro'
 type Props = {
 	details: string | null
-	flightNumber: number
+	date: string | null
 	id: string
-	img: string
 	name: string
-	success: boolean
+	status: string | null
 }
 
-const { details, flightNumber, id, img, success } = Astro.props
-const successText = success ? 'Success' : 'Failure'
+const { date, details, id, name, status } = Astro.props
+const normalizedStatus = status?.toLowerCase() ?? ''
+const statusClass =
+	normalizedStatus.includes('success') || normalizedStatus.includes('complete')
+		? 'bg-green-400 text-black'
+		: normalizedStatus.includes('failure') || normalizedStatus.includes('failed')
+		? 'bg-red-400 text-black'
+		: 'bg-gray-400 text-black'
 const formatedDetails = details ? (details.endsWith('.') ? details : `${details}.`) : null
 ---
 
@@ -18,30 +23,22 @@ const formatedDetails = details ? (details.endsWith('.') ? details : `${details}
 	href={`/launch/${id}`}
 	hasDetails={formatedDetails !== null}
 >
-	<picture>
-		<img
-			class='m-auto'
-			width={256}
-			height={256}
-			title={`Patch of launch number ${flightNumber}`}
-			src={img}
-			alt={`Patch for launch ${id}`}
-		/>
-	</picture>
 	<header class='flex-grow h-fit flex flex-col gap-2'>
-		<span
-			class:list={[
-				'text-xs font-semibold px-2.5 py-0.5 rounded w-fit',
-				{
-					'bg-green-400 text-black': success,
-					'bg-red-400 text-black': !success,
-				},
-			]}
-		>
-			{successText}
+		{
+			date ? (
+				<time
+					class='text-sm text-gray-400'
+					datetime={date}
+				>
+					{new Date(date).toLocaleDateString()}
+				</time>
+			) : null
+		}
+		<span class:list={['text-xs font-semibold px-2.5 py-0.5 rounded w-fit', statusClass]}>
+			{status ?? 'Status unknown'}
 		</span>
 		<h2 class='text-2xl font-bold tracking-tight text-white'>
-			Launch #{flightNumber}
+			{name}
 		</h2>
 
 		<p
